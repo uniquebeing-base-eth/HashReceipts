@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400;700&family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root{font-family:'DM Sans',Arial,sans-serif;color:#101828;background:#f7faff;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}
@@ -40,7 +40,7 @@ h1 em{font-style:normal;color:#0052ff}
 .step{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e8f0ff;color:#0052ff;font-size:11px;font-weight:700}
 .preview-canvas{background:linear-gradient(45deg,#edf2fa 25%,transparent 25%),linear-gradient(-45deg,#edf2fa 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#edf2fa 75%),linear-gradient(-45deg,transparent 75%,#edf2fa 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;background-color:#f7f9fc;border:1px solid #dfe7f2;border-radius:24px;padding:50px;min-height:660px;display:grid;place-items:center}
 .receipt{width:100%;max-width:520px;border:1px solid var(--receipt-border);border-radius:var(--receipt-radius);background:var(--receipt-bg);color:var(--receipt-text);font-family:var(--receipt-font);box-shadow:0 24px 60px #1d35521f;overflow:hidden}
-.receipt-inner{padding:36px}
+.receipt-inner{padding:36px;position:relative;z-index:1}
 .receipt-header{display:flex;align-items:center;justify-content:space-between}
 .receipt-brand{display:flex;align-items:center;gap:8px;font-size:13px}
 .receipt-brand img,.mini-mark{width:28px;height:28px;object-fit:contain;border-radius:8px}
@@ -49,22 +49,22 @@ h1 em{font-style:normal;color:#0052ff}
 .status.success{background:#ecfdf3;color:#067647;border-color:#abefc6}
 .status.failed{background:#fff1f0;color:#b42318;border-color:#fecdca}
 .receipt-title{text-align:center;padding:38px 0 30px}
-.receipt-title p{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--receipt-accent);margin:0 0 14px}
-.receipt-title h2{font-size:44px;letter-spacing:-2px;margin:0 0 8px}
+.receipt-title p{font-family:var(--receipt-title-font);font-size:var(--receipt-title-size);font-weight:var(--receipt-title-weight);letter-spacing:2px;color:var(--receipt-accent);margin:0 0 14px}
+.receipt-title h2{font-family:var(--receipt-amount-font);font-size:var(--receipt-amount-size);font-weight:var(--receipt-amount-weight);letter-spacing:-2px;margin:0 0 8px}
 .receipt-title h2 span{font-size:.48em;letter-spacing:0}
-.receipt-title small{color:var(--receipt-secondary)}
+.receipt-title small{font-family:var(--receipt-body-font);color:var(--receipt-secondary)}
 .receipt-divider{height:1px;background:var(--receipt-border);position:relative}
-.receipt-divider:before,.receipt-divider:after{content:'';position:absolute;top:-5px;width:10px;height:10px;border:1px solid var(--receipt-border);background:#f7f9fc;border-radius:50%}
+.receipt-divider:before,.receipt-divider:after{content:'';position:absolute;top:-5px;width:10px;height:10px;border:1px solid var(--receipt-border);background:var(--receipt-bg);border-radius:50%}
 .receipt-divider:before{left:-41px}.receipt-divider:after{right:-41px}
-.receipt-details{margin:28px 0}
+.receipt-details{margin:28px 0;font-family:var(--receipt-body-font);font-size:var(--receipt-body-size);font-weight:var(--receipt-body-weight)}
 .receipt-details div{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:10px 0}
 .receipt-details dt,.receipt-reference>span{font-size:9px;font-weight:700;letter-spacing:1.4px;color:var(--receipt-secondary)}
-.receipt-details dd{margin:0;text-align:right;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.receipt-details dd{margin:0;text-align:right;font-family:var(--receipt-party-font);font-size:var(--receipt-party-size);font-weight:var(--receipt-party-weight);overflow-wrap:anywhere}
 .receipt-details dd small{display:block;font-size:10px;color:var(--receipt-secondary);margin-top:3px}
 .base-dot{margin-right:6px}
 .purpose{padding:14px!important;margin-top:8px;border:1px dashed var(--receipt-border);border-radius:10px}
 .receipt-reference{background:color-mix(in srgb,var(--receipt-accent) 7%,var(--receipt-bg));border:1px solid var(--receipt-border);border-radius:12px;padding:14px}
-.receipt-reference code{display:block;font-size:11px;margin:7px 0 10px;overflow-wrap:anywhere}
+.receipt-reference code{display:block;font-family:var(--receipt-reference-font);font-size:var(--receipt-reference-size);font-weight:var(--receipt-reference-weight);margin:7px 0 10px;overflow-wrap:anywhere}
 .receipt-reference a{display:flex;align-items:center;gap:5px;color:var(--receipt-accent);font-size:11px;font-weight:700;text-decoration:none}
 .receipt-description{font-size:12px;color:var(--receipt-secondary);padding:14px 0 0;margin:0}
 .receipt footer{border-top:1px solid var(--receipt-border);margin-top:28px;padding-top:16px;text-align:center;font-size:9px;color:var(--receipt-secondary)}
@@ -72,9 +72,25 @@ h1 em{font-style:normal;color:#0052ff}
 .template-terminal{border-width:2px}.template-terminal *{font-family:'Courier New',monospace}
 .template-pixel{border:3px solid var(--receipt-text);box-shadow:6px 6px 0 var(--receipt-text)}
 .template-birthday .receipt-title h2{color:var(--receipt-accent)}
+.receipt-decorations{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.decoration{position:absolute;font-size:34px;filter:drop-shadow(0 3px 5px #7d3d5a22);opacity:.88}
+.decoration.cake{left:18px;top:112px;transform:rotate(-12deg)}
+.decoration.confetti{right:18px;top:90px;transform:rotate(10deg)}
+.decoration.balloons{right:14px;bottom:155px;font-size:42px}
+.decoration.gifts{left:12px;bottom:92px;font-size:32px}
+.decoration.sparkles{right:24px;top:210px;font-size:26px}
+.decoration.celebration{left:22px;top:230px;font-size:28px}
+.template-birthday.with-decorations .receipt-inner{padding-left:48px;padding-right:48px}
 .customizer{background:#fff;border:1px solid #dfe7f2;border-radius:24px;padding:24px;box-shadow:0 12px 40px #1d35520d}
 .control-section{padding:20px 0;border-top:1px solid #edf1f7}
 .control-section h3{font-size:12px;margin:0 0 14px}
+.font-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.toggle-row{display:flex!important;align-items:center;justify-content:space-between}
+.toggle-row input{width:auto!important;margin:0!important}
+.decoration-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.decoration-options label{display:flex!important;align-items:center;gap:6px;margin:0!important}
+.decoration-options input{width:auto!important;margin:0!important}
+.reset-button{grid-column:1/-1;border:1px solid #d8e1ef;background:#fff;color:#667085;border-radius:9px;padding:10px;font-size:11px;font-weight:700}
 .template-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .template-grid button{border:1px solid #e1e7f0;border-radius:10px;background:#fff;padding:7px 4px;font-size:9px;color:#667085}
 .template-grid button.active{border:2px solid #0052ff;color:#0052ff;padding:6px 3px}
@@ -101,6 +117,8 @@ h1 em{font-style:normal;color:#0052ff}
 .page-footer .brand{color:#101828;font-size:15px}
 .page-footer .brand-mark{width:28px;height:28px;border-radius:8px}
 .page-footer p{margin:0}
+.footer-meta{display:flex;align-items:center;gap:18px}
+.visit-stat{font-size:10px;color:#667085;background:#eef4ff;border:1px solid #dbe5f5;border-radius:99px;padding:6px 10px;white-space:nowrap}
 .spinner{width:16px;height:16px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:900px){
@@ -112,4 +130,5 @@ h1 em{font-style:normal;color:#0052ff}
   h1{letter-spacing:-2px}.input-wrap{display:grid;grid-template-columns:auto 1fr;padding:8px}.input-wrap>span{grid-column:1}.input-wrap input{grid-column:2}.input-wrap button{grid-column:1/-1;width:100%;margin-top:5px}.trust-row{gap:12px;flex-wrap:wrap}
   .workspace{padding:0 14px;gap:18px}.preview-canvas{padding:18px;min-height:500px}.receipt-inner{padding:24px}.receipt-title h2{font-size:36px}.receipt-details div{grid-template-columns:70px 1fr}
   .customizer{padding:18px}.template-grid{grid-template-columns:repeat(4,1fr)}.page-footer{padding:24px 18px}
+  .footer-meta{gap:8px}.visit-stat{font-size:9px;padding:5px 8px}
 }

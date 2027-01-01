@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPublicClient, decodeEventLog, formatEther, formatUnits, http, isHash, parseAbiItem } from 'viem'
 import { base } from 'viem/chains'
 import { toPng, toJpeg } from 'html-to-image'
@@ -22,6 +22,34 @@ const templates = {
 const shortAddress = (value) => value ? `${value.slice(0, 6)}…${value.slice(-4)}` : '—'
 const formatDate = (timestamp) => timestamp ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(Number(timestamp) * 1000)) : 'Pending'
 
+const backgroundPresets = {
+  'Cloud white': '#ffffff',
+  'Soft blue': '#eef5ff',
+  'Rose blush': '#fff0f6',
+  'Midnight': '#090b18',
+  'Forest': '#07140b',
+  'Ocean gradient': 'linear-gradient(135deg, #eef5ff 0%, #d9efff 48%, #f7ecff 100%)',
+  'Sunset gradient': 'linear-gradient(135deg, #fff1eb 0%, #ffd8d8 48%, #ffd9f0 100%)',
+  'Aurora gradient': 'linear-gradient(135deg, #07140b 0%, #123c43 48%, #31205d 100%)',
+  'Dots': 'radial-gradient(#0052ff33 1px, transparent 1px), #f8fbff',
+  'Confetti': 'radial-gradient(circle at 12% 18%, #ffce5c 0 3px, transparent 4px), radial-gradient(circle at 82% 22%, #ed3f82 0 4px, transparent 5px), radial-gradient(circle at 24% 76%, #0052ff 0 3px, transparent 4px), radial-gradient(circle at 72% 84%, #39ff88 0 4px, transparent 5px), #fffafc',
+  'Fine grid': 'linear-gradient(#0052ff12 1px, transparent 1px), linear-gradient(90deg, #0052ff12 1px, transparent 1px), #ffffff',
+  'Paper texture': 'radial-gradient(#7c5f4630 0.6px, transparent 0.8px), linear-gradient(135deg, #fffdf8, #f7efe2)',
+  'Luxury gold': 'radial-gradient(circle at 20% 10%, #d4af3733, transparent 35%), linear-gradient(135deg, #17130f, #332918)',
+  'Celebration': 'radial-gradient(circle at 15% 15%, #ffd166 0 5%, transparent 5.5%), radial-gradient(circle at 85% 18%, #ef476f 0 6%, transparent 6.5%), radial-gradient(circle at 20% 80%, #06d6a0 0 5%, transparent 5.5%), linear-gradient(135deg, #fff8fb, #fff0f6)',
+}
+
+const fontOptions = [
+  ['Inter, Arial, sans-serif', 'Modern Sans'],
+  ['"DM Sans", Arial, sans-serif', 'DM Sans'],
+  ['"Space Grotesk", Arial, sans-serif', 'Space Grotesk'],
+  ['Georgia, serif', 'Classic Serif'],
+  ['"Cormorant Garamond", Georgia, serif', 'Elegant Serif'],
+  ['"Courier New", monospace', 'Monospace'],
+  ['"Caveat", cursive', 'Handwritten'],
+  ['"Bebas Neue", Impact, sans-serif', 'Bold Display'],
+]
+
 function Logo({ compact = false }) {
   return <div className="brand">
     <span className="brand-mark" aria-hidden="true">
@@ -44,17 +72,40 @@ function Icon({ name, size = 18 }) {
 function Receipt({ receipt, options, logo, previewRef }) {
   const template = templates[options.template]
   const vars = {
-    '--receipt-bg': options.background,
+    '--receipt-bg': options.backgroundStyle || options.background,
     '--receipt-text': options.text,
     '--receipt-secondary': options.secondary,
     '--receipt-accent': options.accent,
     '--receipt-border': options.border,
     '--receipt-radius': `${options.radius}px`,
-    '--receipt-font': options.font,
+    '--receipt-font': options.font || 'Inter, Arial, sans-serif',
+    '--receipt-title-font': options.titleFont || options.font,
+    '--receipt-amount-font': options.amountFont || options.font,
+    '--receipt-body-font': options.bodyFont || options.font,
+    '--receipt-party-font': options.partyFont || options.font,
+    '--receipt-reference-font': options.referenceFont || options.font,
+    '--receipt-title-size': `${options.titleSize || 11}px`,
+    '--receipt-amount-size': `${options.amountSize || 44}px`,
+    '--receipt-body-size': `${options.bodySize || 13}px`,
+    '--receipt-party-size': `${options.partySize || 13}px`,
+    '--receipt-reference-size': `${options.referenceSize || 11}px`,
+    '--receipt-title-weight': options.titleWeight || 700,
+    '--receipt-amount-weight': options.amountWeight || 700,
+    '--receipt-body-weight': options.bodyWeight || 600,
+    '--receipt-party-weight': options.partyWeight || 600,
+    '--receipt-reference-weight': options.referenceWeight || 500,
   }
   const amount = receipt?.amount ?? '—'
   const symbol = receipt?.symbol ?? ''
-  return <article ref={previewRef} className={`receipt template-${template.style}`} style={vars}>
+  return <article ref={previewRef} className={`receipt template-${template.style} ${options.decorations ? 'with-decorations' : ''}`} style={{ ...vars, background: options.backgroundStyle || options.background }}>
+    {options.decorations && options.template === 'Birthday' && <div className="receipt-decorations" aria-hidden="true">
+      {options.showCake && <span className="decoration cake">🎂</span>}
+      {options.showConfetti && <span className="decoration confetti">🎉</span>}
+      {options.showBalloons && <span className="decoration balloons">🎈</span>}
+      {options.showGifts && <span className="decoration gifts">🎁</span>}
+      {options.showSparkles && <span className="decoration sparkles">✨</span>}
+      {options.showCelebration && <span className="decoration celebration">🎊</span>}
+    </div>}
     <div className="receipt-inner">
       <header className="receipt-header">
         <div className="receipt-brand">
@@ -133,14 +184,68 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [receipt, setReceipt] = useState(null)
-  const [options, setOptions] = useState({ ...templates.Modern, template: 'Modern', title: 'PAYMENT RECEIPT', font: 'Inter, Arial, sans-serif', senderName: '', recipientName: '', purpose: '', description: '' })
+  const [options, setOptions] = useState({
+    ...templates.Modern,
+    template: 'Modern',
+    title: 'PAYMENT RECEIPT',
+    font: 'Inter, Arial, sans-serif',
+    titleFont: 'Inter, Arial, sans-serif',
+    amountFont: 'Inter, Arial, sans-serif',
+    bodyFont: 'Inter, Arial, sans-serif',
+    partyFont: 'Inter, Arial, sans-serif',
+    referenceFont: '"Courier New", monospace',
+    titleSize: 11,
+    amountSize: 44,
+    bodySize: 13,
+    partySize: 13,
+    referenceSize: 11,
+    titleWeight: 700,
+    amountWeight: 700,
+    bodyWeight: 600,
+    partyWeight: 600,
+    referenceWeight: 500,
+    backgroundStyle: templates.Modern.bg,
+    backgroundPreset: 'Soft blue',
+    decorations: false,
+    showCake: true,
+    showConfetti: true,
+    showBalloons: true,
+    showGifts: true,
+    showSparkles: true,
+    showCelebration: true,
+    senderName: '',
+    recipientName: '',
+    purpose: '',
+    description: '',
+  })
   const [logo, setLogo] = useState('')
   const [exportFormat, setExportFormat] = useState('PNG')
+  const [visitCount, setVisitCount] = useState(0)
   const previewRef = useRef(null)
   const fileRef = useRef(null)
+  const visitCountedRef = useRef(false)
+
+  useEffect(() => {
+    if (visitCountedRef.current) return
+    visitCountedRef.current = true
+    try {
+      const count = Number(localStorage.getItem('hashreceipts-visits') || 0) + 1
+      localStorage.setItem('hashreceipts-visits', String(count))
+      setVisitCount(count)
+    } catch {
+      setVisitCount(1)
+    }
+  }, [])
 
   const updateOption = (key, value) => setOptions((current) => ({ ...current, [key]: value }))
-  const selectTemplate = (name) => setOptions((current) => ({ ...current, ...templates[name], template: name }))
+  const selectTemplate = (name) => setOptions((current) => ({
+    ...current,
+    ...templates[name],
+    template: name,
+    backgroundStyle: templates[name].bg,
+    backgroundPreset: name === 'Birthday' ? 'Rose blush' : name === 'Luxury' ? 'Luxury gold' : name === 'Neon' ? 'Midnight' : name === 'Terminal' ? 'Forest' : name,
+    decorations: name === 'Birthday',
+  }))
 
   const generate = async (event) => {
     event.preventEvent?.()
@@ -172,18 +277,55 @@ export default function App() {
     reader.readAsDataURL(file)
   }
 
+  const resetCustomizations = () => setOptions({
+    ...templates.Modern,
+    template: 'Modern',
+    title: 'PAYMENT RECEIPT',
+    font: 'Inter, Arial, sans-serif',
+    titleFont: 'Inter, Arial, sans-serif',
+    amountFont: 'Inter, Arial, sans-serif',
+    bodyFont: 'Inter, Arial, sans-serif',
+    partyFont: 'Inter, Arial, sans-serif',
+    referenceFont: '"Courier New", monospace',
+    titleSize: 11,
+    amountSize: 44,
+    bodySize: 13,
+    partySize: 13,
+    referenceSize: 11,
+    titleWeight: 700,
+    amountWeight: 700,
+    bodyWeight: 600,
+    partyWeight: 600,
+    referenceWeight: 500,
+    backgroundStyle: templates.Modern.bg,
+    backgroundPreset: 'Soft blue',
+    decorations: false,
+    showCake: true,
+    showConfetti: true,
+    showBalloons: true,
+    showGifts: true,
+    showSparkles: true,
+    showCelebration: true,
+    senderName: '',
+    recipientName: '',
+    purpose: '',
+    description: '',
+  })
+
   const download = async () => {
     if (!previewRef.current) return
     setError('')
     try {
+      await document.fonts?.ready
+      const exportOptions = { pixelRatio: 3, cacheBust: true, backgroundColor: options.backgroundStyle || options.background }
       if (exportFormat === 'PDF') {
-        const dataUrl = await toPng(previewRef.current, { pixelRatio: 3, cacheBust: true })
+        const dataUrl = await toPng(previewRef.current, exportOptions)
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [previewRef.current.offsetWidth, previewRef.current.offsetHeight] })
         pdf.addImage(dataUrl, 'PNG', 0, 0, previewRef.current.offsetWidth, previewRef.current.offsetHeight)
         pdf.save('hashreceipt.pdf')
       } else {
         const exporter = exportFormat === 'JPG' ? toJpeg : toPng
-        const dataUrl = await exporter(previewRef.current, { pixelRatio: 3, cacheBust: true, quality: .95 })
+        const dataUrl = await exporter(previewRef.current, { ...exportOptions, quality: .95 })
         const link = document.createElement('a')
         link.download = `hashreceipt.${exportFormat.toLowerCase()}`
         link.href = dataUrl
@@ -261,20 +403,72 @@ export default function App() {
           </div>
           <div className="control-section">
             <h3>Typography &amp; layout</h3>
-            <label>Font family<select value={options.font} onChange={(e) => updateOption('font', e.target.value)}>
-              <option value="Inter, Arial, sans-serif">Modern Sans</option>
-              <option value="Georgia, serif">Classic Serif</option>
-              <option value="'Courier New', monospace">Monospace</option>
-              <option value="'Trebuchet MS', sans-serif">Friendly Display</option>
-            </select></label>
+            <div className="font-grid">
+              {[
+                ['titleFont', 'Title'],
+                ['amountFont', 'Amount'],
+                ['bodyFont', 'Body'],
+                ['partyFont', 'Sender / recipient'],
+                ['referenceFont', 'Transaction reference'],
+              ].map(([key, label]) => <label key={key}>{label}<select value={options[key]} onChange={(e) => updateOption(key, e.target.value)}>
+                {fontOptions.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </select></label>)}
+            </div>
+            <div className="field-row">
+              <label>Title size<input type="range" min="9" max="16" value={options.titleSize} onChange={(e) => updateOption('titleSize', Number(e.target.value))}/></label>
+              <label>Amount size<input type="range" min="32" max="56" value={options.amountSize} onChange={(e) => updateOption('amountSize', Number(e.target.value))}/></label>
+            </div>
+            <div className="field-row">
+              <label>Body size<input type="range" min="10" max="18" value={options.bodySize} onChange={(e) => updateOption('bodySize', Number(e.target.value))}/></label>
+              <label>Reference size<input type="range" min="9" max="15" value={options.referenceSize} onChange={(e) => updateOption('referenceSize', Number(e.target.value))}/></label>
+            </div>
+            <div className="field-row">
+              <label>Title weight<select value={options.titleWeight} onChange={(e) => updateOption('titleWeight', Number(e.target.value))}><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label>
+              <label>Amount weight<select value={options.amountWeight} onChange={(e) => updateOption('amountWeight', Number(e.target.value))}><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label>
+            </div>
             <label>Corner radius<input type="range" min="0" max="36" value={options.radius} onChange={(e) => updateOption('radius', Number(e.target.value))}/></label>
           </div>
           <div className="control-section">
             <h3>Colours</h3>
             <div className="color-grid">
-              {[['background','Background'],['text','Text'],['secondary','Secondary'],['accent','Accent'],['border','Border']].map(([key, label]) => <label key={key}><span>{label}</span><input type="color" value={options[key]} onChange={(e) => updateOption(key, e.target.value)} /></label>)}
+              {[['background','Background'],['text','Text'],['secondary','Secondary'],['accent','Accent'],['border','Border']].map(([key, label]) => <label key={key}><span>{label}</span><input type="color" value={options[key]} onChange={(e) => {
+                updateOption(key, e.target.value)
+                if (key === 'background') {
+                  updateOption('backgroundStyle', e.target.value)
+                  updateOption('backgroundPreset', '')
+                }
+              }} /></label>)}
             </div>
           </div>
+          <div className="control-section">
+            <h3>Background</h3>
+            <label>Preset<select value={options.backgroundPreset} onChange={(e) => {
+              const name = e.target.value
+              updateOption('backgroundPreset', name)
+              updateOption('backgroundStyle', backgroundPresets[name])
+            }}>
+              {Object.keys(backgroundPresets).map((name) => <option key={name}>{name}</option>)}
+            </select></label>
+            <label>Custom background colour<input type="color" value={options.background.startsWith('#') ? options.background : '#eef5ff'} onChange={(e) => {
+              updateOption('background', e.target.value)
+              updateOption('backgroundStyle', e.target.value)
+              updateOption('backgroundPreset', '')
+            }}/></label>
+          </div>
+          {options.template === 'Birthday' && <div className="control-section">
+            <h3>Birthday decorations</h3>
+            <label className="toggle-row"><span>Show decorations</span><input type="checkbox" checked={options.decorations} onChange={(e) => updateOption('decorations', e.target.checked)} /></label>
+            <div className="decoration-options">
+              {[
+                ['showCake', '🎂 Cake'],
+                ['showConfetti', '🎉 Confetti'],
+                ['showBalloons', '🎈 Balloons'],
+                ['showGifts', '🎁 Gifts'],
+                ['showSparkles', '✨ Sparkles'],
+                ['showCelebration', '🎊 Celebration'],
+              ].map(([key, label]) => <label key={key}><input type="checkbox" checked={options[key]} onChange={(e) => updateOption(key, e.target.checked)} />{label}</label>)}
+            </div>
+          </div>}
           <div className="control-section">
             <h3>Personal branding</h3>
             <button className="upload-button" onClick={() => fileRef.current?.click()}><Icon name="upload"/>Upload a logo <small>Local only · max 2 MB</small></button>
@@ -285,6 +479,7 @@ export default function App() {
             <label>Download format<select value={exportFormat} onChange={(e) => setExportFormat(e.target.value)}><option>PNG</option><option>JPG</option><option>PDF</option></select></label>
             <button className="download-button" onClick={download} disabled={!receipt}><Icon name="download"/>Download {exportFormat}</button>
             <p>High quality · Exported in your browser</p>
+            <button className="reset-button" onClick={() => { resetCustomizations(); setLogo('') }}>Reset to original template</button>
           </div>
         </aside>
       </section>
@@ -292,7 +487,12 @@ export default function App() {
       <footer className="page-footer">
         <Logo />
         <p>Receipts, not invoices. HashReceipts never stores your data.</p>
-        <span>Built for Base</span>
+        <div className="footer-meta">
+          <span className="visit-stat" title="Visit count stored locally in this browser">
+            {visitCount.toLocaleString()} {visitCount === 1 ? 'visit' : 'visits'} on this device
+          </span>
+          <span>Built for Base</span>
+        </div>
       </footer>
     </main>
   )
