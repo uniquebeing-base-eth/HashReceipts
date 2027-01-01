@@ -187,6 +187,7 @@ export default function App() {
   const [options, setOptions] = useState({
     ...templates.Modern,
     template: 'Modern',
+    background: templates.Modern.bg,
     title: 'PAYMENT RECEIPT',
     font: 'Inter, Arial, sans-serif',
     titleFont: 'Inter, Arial, sans-serif',
@@ -228,6 +229,7 @@ export default function App() {
     ...current,
     ...templates[name],
     template: name,
+    background: templates[name].bg,
     backgroundStyle: templates[name].bg,
     backgroundPreset: name === 'Birthday' ? 'Rose blush' : name === 'Luxury' ? 'Luxury gold' : name === 'Neon' ? 'Midnight' : name === 'Terminal' ? 'Forest' : name,
     decorations: name === 'Birthday',
