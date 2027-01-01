@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { createPublicClient, decodeEventLog, formatEther, formatUnits, http, isHash, parseAbiItem } from 'viem'
 import { base } from 'viem/chains'
 import { toPng, toJpeg } from 'html-to-image'
@@ -220,22 +220,8 @@ export default function App() {
   })
   const [logo, setLogo] = useState('')
   const [exportFormat, setExportFormat] = useState('PNG')
-  const [visitCount, setVisitCount] = useState(0)
   const previewRef = useRef(null)
   const fileRef = useRef(null)
-  const visitCountedRef = useRef(false)
-
-  useEffect(() => {
-    if (visitCountedRef.current) return
-    visitCountedRef.current = true
-    try {
-      const count = Number(localStorage.getItem('hashreceipts-visits') || 0) + 1
-      localStorage.setItem('hashreceipts-visits', String(count))
-      setVisitCount(count)
-    } catch {
-      setVisitCount(1)
-    }
-  }, [])
 
   const updateOption = (key, value) => setOptions((current) => ({ ...current, [key]: value }))
   const selectTemplate = (name) => setOptions((current) => ({
@@ -488,9 +474,6 @@ export default function App() {
         <Logo />
         <p>Receipts, not invoices. HashReceipts never stores your data.</p>
         <div className="footer-meta">
-          <span className="visit-stat" title="Visit count stored locally in this browser">
-            {visitCount.toLocaleString()} {visitCount === 1 ? 'visit' : 'visits'} on this device
-          </span>
           <span>Built for Base</span>
         </div>
       </footer>
